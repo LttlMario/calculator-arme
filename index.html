@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculator Craft Arme</title>
+
+<style>
+body{
+    background:#1b1b1b;
+    color:white;
+    font-family:Arial;
+    padding:20px;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+}
+
+select,input,button{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    font-size:18px;
+}
+
+button{
+    cursor:pointer;
+}
+
+.result{
+    margin-top:20px;
+    background:#2b2b2b;
+    padding:20px;
+    border-radius:10px;
+}
+
+h1{
+    text-align:center;
+}
+
+.total{
+    color:#ffd700;
+    font-size:28px;
+    margin-top:15px;
+    font-weight:bold;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>Calculator Craft Arme</h1>
+
+<select id="weapon">
+<option value="">Alege arma</option>
+
+<option>Navy Pistol</option>
+<option>Combat MG</option>
+<option>Assault SMG</option>
+<option>Gadget Pistol</option>
+
+<option>Shotgun</option>
+<option>Heavy Revolver</option>
+<option>MG</option>
+<option>Assault Rifle MK2</option>
+
+<option>Pistol</option>
+<option>Tec-9</option>
+<option>Pistol Mk2</option>
+<option>Micro SMG</option>
+<option>Mini Ak</option>
+<option>Vintage Pistol</option>
+<option>SMG Mk2</option>
+<option>Tommy Gun</option>
+<option>DB</option>
+</select>
+
+<input type="number" id="quantity" value="1" min="1">
+
+<button onclick="calculate()">
+Calculează
+</button>
+
+<div id="result" class="result"></div>
+
+</div>
+
+<script>
+
+const componentCost = {
+    "Teava SMG":2,
+    "Corp SMG":2,
+    "Corp Rifle":3,
+    "Teava Rifle":3,
+    "Butstock":2,
+    "Teava Pistol":1,
+    "Corp Pistol":1
+};
+
+const weapons = {
+
+"Navy Pistol":{
+blueprint:1,
+parts:6,
+components:["Teava Rifle","Corp Pistol"]
+},
+
+"Combat MG":{
+blueprint:1,
+parts:4,
+components:["Teava Rifle","Corp Rifle","Butstock"]
+},
+
+"Assault SMG":{
+blueprint:1,
+parts:4,
+components:["Teava SMG","Corp Rifle","Butstock"]
+},
+
+"Gadget Pistol":{
+blueprint:1,
+parts:20,
+components:["Teava Rifle","Corp Pistol"],
+gold:10,
+diamonds:2,
+rubies:2,
+emeralds:2
+},
+
+"Shotgun":{
+blueprint:1,
+parts:4,
+components:["Teava SMG","Corp Pistol"]
+},
+
+"Heavy Revolver":{
+blueprint:1,
+parts:4,
+components:["Teava Rifle","Corp Pistol"]
+},
+
+"MG":{
+parts:3,
+components:["Teava Rifle","Corp Rifle","Butstock"]
+},
+
+"Assault Rifle MK2":{
+parts:3,
+components:["Teava Rifle","Corp Rifle","Butstock"]
+},
+
+"Pistol":{
+components:["Corp Pistol","Teava Pistol"]
+},
+
+"Tec-9":{
+parts:1,
+components:["Corp Pistol","Teava SMG"]
+},
+
+"Pistol Mk2":{
+parts:1,
+components:["Corp Pistol","Teava Pistol"]
+},
+
+"Micro SMG":{
+parts:1,
+components:["Corp SMG","Teava SMG"]
+},
+
+"Mini Ak":{
+parts:1,
+components:["Corp Rifle","Teava SMG"]
+},
+
+"Vintage Pistol":{
+parts:2,
+components:["Corp Pistol","Teava Pistol"]
+},
+
+"SMG Mk2":{
+parts:1,
+components:["Corp SMG","Teava SMG"]
+},
+
+"Tommy Gun":{
+parts:1,
+components:["Teava Rifle","Corp Rifle","Butstock"]
+},
+
+"DB":{
+parts:3,
+components:["Corp Pistol","Teava Pistol"],
+gold:1
+}
+
+};
+
+function calculate(){
+
+const weaponName =
+document.getElementById("weapon").value;
+
+const qty =
+parseInt(document.getElementById("quantity").value);
+
+if(!weaponName){
+alert("Selectează o armă!");
+return;
+}
+
+const weapon = weapons[weaponName];
+
+let blueprint =
+(weapon.blueprint || 0) * qty;
+
+let parts =
+(weapon.parts || 0) * qty;
+
+let gold =
+(weapon.gold || 0) * qty;
+
+let diamonds =
+(weapon.diamonds || 0) * qty;
+
+let rubies =
+(weapon.rubies || 0) * qty;
+
+let emeralds =
+(weapon.emeralds || 0) * qty;
+
+let totalParts = parts;
+
+let componentTotals = {};
+
+weapon.components.forEach(comp => {
+
+componentTotals[comp] =
+(componentTotals[comp] || 0) + qty;
+
+totalParts +=
+(componentCost[comp] * qty);
+
+});
+
+let html = `
+<h2>${qty} x ${weaponName}</h2>
+<ul>
+`;
+
+if(blueprint)
+html += `<li>Blueprint-uri: ${blueprint}</li>`;
+
+if(parts)
+html += `<li>Piese de armă directe: ${parts}</li>`;
+
+Object.entries(componentTotals).forEach(([name,amount])=>{
+html += `<li>${name}: ${amount}</li>`;
+});
+
+if(gold)
+html += `<li>Aur: ${gold}</li>`;
+
+if(diamonds)
+html += `<li>Diamante: ${diamonds}</li>`;
+
+if(rubies)
+html += `<li>Rubine: ${rubies}</li>`;
+
+if(emeralds)
+html += `<li>Emeralde: ${emeralds}</li>`;
+
+html += "</ul>";
+
+html += `
+<div class="total">
+TOTAL Piese de armă necesare: ${totalParts}
+</div>
+`;
+
+document.getElementById("result").innerHTML =
+html;
+
+}
+
+</script>
+
+</body>
+</html>
